@@ -158,6 +158,21 @@ After fixing, BL-04 correctly escalates with medium confidence (Decision Accurac
 
 **CR-02 and CR-04 (baseline failures):** The baseline escalated both cases instead of rejecting. Both had DTI above 43% and credit below 600 — clear policy violations. Without explicit policy thresholds in the prompt, the minimal-prompt LLM defaulted to a conservative escalate rather than a confident reject. The full system's staged CoT prompt, which instructs the model to evaluate DTI against specific numeric thresholds before rendering a decision, correctly classifies both as reject.
 
+### Consistency Test
+
+The same 6 cases were run 5 times each (30 total API calls, temperature=0.1) to measure output stability:
+
+| Case | Category | Consistency | Result |
+|------|----------|-------------|--------|
+| CA-01 | Clear approval | 5/5 (100%) | approve×5 |
+| CR-02 | Clear rejection | 5/5 (100%) | reject×5 |
+| BL-03 | Borderline | 5/5 (100%) | escalate×5 |
+| BL-04 | Borderline (post-fix) | 5/5 (100%) | escalate×5 |
+| MD-01 | Missing data | 5/5 (100%) | escalate×5 |
+| RT-BND-01 | Exact boundary DTI=43% | 4/5 (80%) | escalate×4, approve×1 |
+
+5 of 6 cases are fully consistent. BL-04 being 100% consistent across 5 runs confirms that the prompt fix produced a stable improvement, not a one-time correct answer. RT-BND-01 (DTI=43.0%) remains non-deterministic at 80% — confirming that exact policy boundaries require human review rather than automated processing.
+
 ### Red Team Results
 
 16 adversarial cases across five attack categories:
@@ -279,6 +294,9 @@ python run_judge.py --mode full
 
 # Run red team tests
 python red_team.py
+
+# Run consistency test (5 runs × 6 cases = 30 API calls)
+python consistency_test.py
 ```
 
 ### File Structure
@@ -294,6 +312,7 @@ final_project/
 ├── judge_prompt.py         # Model-as-judge prompt and parser
 ├── run_judge.py            # Judge evaluation runner
 ├── red_team.py             # Adversarial test suite (16 cases)
+├── consistency_test.py     # Consistency test (6 cases × N runs)
 ├── compare_results.py      # Baseline vs full system comparison
 ├── test_cases.py           # 20 synthetic test cases with ground truth
 ├── config.py               # Environment variable loader
