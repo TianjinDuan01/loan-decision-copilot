@@ -1,6 +1,6 @@
 # Loan Decision Copilot
 
-A GenAI-powered loan decision support tool for loan officers. Given a borrower profile, the system produces a policy-grounded recommendation (approve / reject / escalate for human review), an explanation citing only borrower-visible data, and a governance routing decision — all within a Streamlit interface designed for internal use.
+A loan decision support tool for loan officers that uses staged chain-of-thought prompting, ML risk scoring, and governance routing to produce policy-grounded recommendations. Given a borrower profile, the system produces a policy-grounded recommendation (approve / reject / escalate for human review), an explanation citing only borrower-visible data, and a governance routing decision — all within a Streamlit interface designed for internal use.
 
 ---
 
